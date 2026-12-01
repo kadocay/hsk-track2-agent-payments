@@ -1,0 +1,32 @@
+
+> track2-agent-payments@0.1.0 demo:dry
+> tsx src/demo.ts --dry-run
+
+=== DEMO DRY-RUN (SIMULASI — tanpa jaringan, tanpa MCP) ===
+[sim] merchant_name : kadocay
+[sim] pay_to        : (belum diisi — contoh: 0x1111111111111111111111111111111111111111)
+[sim] amount        : 1 USD
+
+[sim] 1. get_chain_config
+      -> network=hashkey-testnet, chain_id=133, token CONTOH 0x1111111111111111111111111111111111111111
+         (CONTOH — alamat token asli HANYA dari get_chain_config live)
+
+[sim] 2. merchant-agent create_order
+      -> order_id=SIM-ORDER-001, payment_request_id=SIM-PAYREQ-001
+      -> (merchant_authorization TIDAK dikirim — dibuat server HSP)
+
+[sim] 3. payer-agent get_order + prepare_payment
+      -> token_total_raw=1000000 (CONTOH, 1 USDC @ 6 decimals)
+
+[sim] 4. cek saldo payer
+      -> saldo SIMULASI mencukupi (1000000 >= 1000000)
+
+[sim] 5. finalize_payment + tanda tangan manual
+      -> signature SIMULASI (tidak ada wallet, tidak ada transaksi)
+
+[sim] 6. submit_payment + query_payment
+      -> FLOW_CREATED -> PAYMENT_SUBMITTED -> VERIFYING -> SUCCESS
+
+=== DRY-RUN SELESAI: alur simulasi lengkap, 0 koneksi jaringan ===
+Untuk mode live: isi .env, tunggu konfirmasi allowlist HSP, lalu
+jalankan: npm run demo -- --confirm --allowlist-confirmed

@@ -1,0 +1,28 @@
+# Dependensi dan hasil build
+node_modules/
+dist/
+
+# Konfigurasi lokal — TIDAK PERNAH di-commit
+.env
+.env.*
+!.env.example
+
+# Kunci / rahasia — TIDAK PERNAH ada di repo, dalam bentuk apa pun
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*mnemonic*
+*seed*.txt
+*.jks
+*.keystore
+
+# Artefak demo / log lokal
+demo-output/
+*.log
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
