@@ -18,9 +18,11 @@
 
 ## 2. Repo GitHub publik
 
-- [ ] Repo GitHub publik dibuat (nama repo: _isi_)
-      URL: _isi_
-- [ ] Kode di-push dari `~/workspace/hsk-hackathon/track2-agent-payments/`
+- [x] Repo GitHub publik dibuat (nama repo: hsk-track2-agent-payments)
+      URL: https://github.com/kadocay/hsk-track2-agent-payments
+- [x] Kode di-push dari `~/workspace/hsk-hackathon/track2-agent-payments/`
+      (commit fcaaa4318859849d0364cbc2499fa8dfa11d622a, 1 Des 2026; verifikasi
+      via browser: Public, README tampil)
 - [ ] `README.md` terbaca dengan baik di halaman repo
 - [ ] **TIDAK ADA file rahasia di repo** — verifikasi sebelum push pertama:
   - [ ] Tidak ada `.env` (hanya `.env.example`)

@@ -2,7 +2,7 @@
 
 **HSK Chain Horizon Hackathon · Seoul (DoraHacks) — Track 2**
 **Tim:** kadocay · **Deadline submit: 3 Des 2026, 11:00 WIB**
-**Status: KERANGKA SIAP — menunggu konfirmasi allowlist HSP (IP 104.29.194.57 diminta via grup Telegram 29 Nov 2026 21:54 WIB). Mode live BELUM boleh jalan.**
+**Status 1 Des 2026: Repo publik ✅ — demo live BLOCKED dari VM ini (Cloudflare 403 + egress IPv6, bukan allowlist). Butuh mesin eksekusi ber-IP stabil. Mode dry-run jalan. Detail: `BUILD-2026-12-01.md`.**
 
 ## Konsep
 
