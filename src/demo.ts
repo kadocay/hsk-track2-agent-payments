@@ -64,7 +64,7 @@ function parseArgs(argv: string[]): CliArgs {
       printUsage();
       process.exit(0);
     } else {
-      console.error(`Argumen tidak dikenal: ${arg}`);
+      console.error(`Unknown argument: ${arg}`);
       printUsage();
       process.exit(1);
     }
@@ -74,66 +74,66 @@ function parseArgs(argv: string[]): CliArgs {
 
 function printUsage(): void {
   console.log(`
-Penggunaan:
+Usage:
   npm run demo:dry
-      Simulasi lengkap (tanpa jaringan, tanpa MCP, tanpa transaksi).
+      Full simulation (no network, no MCP, no transactions).
 
   npm run demo -- --confirm --allowlist-confirmed [--amount 1] [--pay-to 0x...] [--merchant-name kadocay]
-      Mode LIVE: alur merchant -> payer via HSP MCP QA.
-      Syarat: HSP sudah mengonfirmasi allowlist (VPS 85.190.110.42 ✅ di sheet, 2 Des 2026),
-      .env sudah diisi (PAY_TO_ADDRESS, PAYER_ADDRESS), dan wallet payer
-      sudah didanai manual dengan test token.
-      Langkah sign/send tetap meminta konfirmasi "YA" di terminal.
+      LIVE mode: merchant -> payer flow via HSP MCP QA.
+      Requirements: HSP has confirmed the allowlist (VPS 85.190.110.42 ✅ in the sheet, 2 Dec 2026),
+      .env is filled in (PAY_TO_ADDRESS, PAYER_ADDRESS), and the payer wallet
+      has been funded manually with test tokens.
+      Sign/send steps still ask for a "YES" confirmation in the terminal.
 
-  npm run check:allowlist   Cek health endpoint + IP egress (tanpa konek MCP).
-  npm run mcp:tools         Daftar tool HSP (konek MCP eksplisit, setelah allowlist OK).
+  npm run check:allowlist   Check the health endpoint + egress IP (no MCP connection).
+  npm run mcp:tools         List HSP tools (explicit MCP connection, after the allowlist is OK).
 `);
 }
 
 /** Simulasi alur lengkap — TIDAK ada koneksi jaringan, TIDAK ada transaksi. */
 async function runDryRun(args: CliArgs): Promise<void> {
-  console.log("=== DEMO DRY-RUN (SIMULASI — tanpa jaringan, tanpa MCP) ===");
+  console.log("=== DEMO DRY-RUN (SIMULATION — no network, no MCP) ===");
   console.log(`[sim] merchant_name : ${args.merchantName}`);
-  console.log(`[sim] pay_to        : ${args.payTo || "(belum diisi — contoh: 0x1111111111111111111111111111111111111111)"}`);
+  console.log(`[sim] pay_to        : ${args.payTo || "(not set — example: 0x1111111111111111111111111111111111111111)"}`);
   console.log(`[sim] amount        : ${args.amount} USD`);
   console.log("");
 
   // Langkah 1 — get_chain_config (simulasi: nilai CONTOH, bukan data asli).
   console.log("[sim] 1. get_chain_config");
   console.log(
-    "      -> network=hashkey-testnet, chain_id=133, token CONTOH 0x1111111111111111111111111111111111111111",
+    "      -> network=hashkey-testnet, chain_id=133, EXAMPLE token 0x1111111111111111111111111111111111111111",
   );
-  console.log("         (CONTOH — alamat token asli HANYA dari get_chain_config live)");
+  console.log("         (EXAMPLE — the real token address comes ONLY from live get_chain_config)");
   console.log("");
 
   // Langkah 2 — merchant create_order.
   console.log("[sim] 2. merchant-agent create_order");
   console.log("      -> order_id=SIM-ORDER-001, payment_request_id=SIM-PAYREQ-001");
-  console.log("      -> (merchant_authorization TIDAK dikirim — dibuat server HSP)");
+  console.log("      -> (merchant_authorization NOT sent — created by the HSP server)");
   console.log("");
 
   // Langkah 3 — payer get_order + prepare_payment.
   console.log("[sim] 3. payer-agent get_order + prepare_payment");
-  console.log("      -> token_total_raw=1000000 (CONTOH, 1 USDC @ 6 decimals)");
+  console.log("      -> token_total_raw=1000000 (EXAMPLE, 1 USDC @ 6 decimals)");
   console.log("");
 
   // Langkah 4 — cek saldo (simulasi: cukup).
-  console.log("[sim] 4. cek saldo payer");
-  console.log("      -> saldo SIMULASI mencukupi (1000000 >= 1000000)");
+  console.log("[sim] 4. check payer balance");
+  console.log("      -> SIMULATED balance sufficient (1000000 >= 1000000)");
   console.log("");
 
   // Langkah 5 — finalize + tanda tangan (simulasi: tidak ada signature asli).
-  console.log("[sim] 5. finalize_payment + tanda tangan manual");
-  console.log("      -> signature SIMULASI (tidak ada wallet, tidak ada transaksi)");
+  console.log("[sim] 5. finalize_payment + manual signing");
+  console.log("      -> SIMULATED signature (no wallet, no transaction)");
   console.log("");
 
   // Langkah 6 — submit + poll.
   console.log("[sim] 6. submit_payment + query_payment");
   console.log("      -> payment-required -> payment-submitted -> payment-verified -> payment-processing -> payment-included -> payment-safe -> payment-finalized");
   console.log("");
-  console.log("=== DRY-RUN SELESAI: alur simulasi lengkap, 0 koneksi jaringan ===");
-  console.log("Untuk mode live: isi .env, tunggu konfirmasi allowlist HSP, lalu");
-  console.log("jalankan: npm run demo -- --confirm --allowlist-confirmed");
+  console.log("=== DRY-RUN DONE: full simulated flow, 0 network connections ===");
+  console.log("For live mode: fill in .env, wait for HSP allowlist confirmation, then");
+  console.log("run: npm run demo -- --confirm --allowlist-confirmed");
 }
 
 /** Mode live — semua pengaman aktif. */
@@ -142,52 +142,52 @@ async function runLive(args: CliArgs): Promise<void> {
 
   if (!args.confirm) {
     console.error(
-      "DITOLAK: mode live wajib memakai flag --confirm.\n" +
-        "Jalankan: npm run demo -- --confirm --allowlist-confirmed",
+      "REJECTED: live mode requires the --confirm flag.\n" +
+        "Run: npm run demo -- --confirm --allowlist-confirmed",
     );
     process.exit(1);
   }
   if (!args.allowlistConfirmed && !ALLOWLIST_CONFIRMED) {
     console.error(
-      "DITOLAK: allowlist HSP belum dikonfirmasi.\n" +
-        "Pastikan HSP sudah mengonfirmasi IP egress mesin ini, lalu isi " +
+      "REJECTED: HSP allowlist not confirmed.\n" +
+        "Make sure HSP has confirmed this machine's egress IP, then set " +
         "ALLOWLIST_CONFIRMED=true di .env atau berikan flag --allowlist-confirmed.",
     );
     process.exit(1);
   }
   if (!args.merchantName.trim()) {
-    console.error("DITOLAK: merchant_name kosong — isi MERCHANT_NAME di .env.");
+    console.error("REJECTED: merchant_name is empty — set MERCHANT_NAME in .env.");
     process.exit(1);
   }
   if (!isValidEvmAddress(args.payTo)) {
     console.error(
-      `DITOLAK: --pay-to tidak valid ("${args.payTo}") — harus alamat EVM 42 karakter (0x...).`,
+      `REJECTED: --pay-to is invalid ("${args.payTo}") — must be a 42-character EVM address (0x...).`,
     );
     process.exit(1);
   }
   if (!isValidEvmAddress(PAYER_ADDRESS)) {
     console.error(
-      "DITOLAK: PAYER_ADDRESS tidak valid — isi alamat EVM wallet payer di .env.",
+      "REJECTED: PAYER_ADDRESS is invalid — set the payer wallet's EVM address in .env.",
     );
     process.exit(1);
   }
 
   // Konfirmasi terakhir sebelum konek + transaksi.
   const go = await askConfirm(
-    `Jalankan demo LIVE sebesar ${args.amount} USD dari wallet ${PAYER_ADDRESS} ` +
+    `Run the LIVE demo of ${args.amount} USD from wallet ${PAYER_ADDRESS} ` +
       `ke ${args.payTo} via ${HSP_MCP_URL}?`,
   );
   if (!go) {
-    console.log("Dibatalkan pengguna — tidak ada koneksi, tidak ada transaksi.");
+    console.log("Cancelled by user — no connection, no transaction.");
     return;
   }
 
   const client = new HspMcpClient();
   try {
     await client.connect();
-    console.log("Terhubung ke HSP MCP QA.");
+    console.log("Connected to HSP MCP QA.");
     await client.requireTools();
-    console.log("Semua tool wajib tersedia.");
+    console.log("All required tools are available.");
 
     // Token SELALU dari get_chain_config saat runtime — tidak pernah hardcode.
     // Bentuk LIVE: {networks: [...], tokens: [...]} — network + token dipilih
@@ -199,7 +199,7 @@ async function runLive(args: CliArgs): Promise<void> {
     );
     if (!network) {
       throw new Error(
-        `get_chain_config tidak mengembalikan network ${DEMO_NETWORK_NAME} (chain ${DEMO_CHAIN_ID}) — berhenti sebelum create_order.`,
+        `get_chain_config did not return network ${DEMO_NETWORK_NAME} (chain ${DEMO_CHAIN_ID}) — stopping before create_order.`,
       );
     }
     console.log(
@@ -208,7 +208,7 @@ async function runLive(args: CliArgs): Promise<void> {
     const tokens = Array.isArray(chainConfig.tokens) ? chainConfig.tokens : [];
     if (tokens.length === 0) {
       throw new Error(
-        "get_chain_config tidak mengembalikan token — berhenti sebelum create_order.",
+        "get_chain_config did not return any token — stopping before create_order.",
       );
     }
     // Normalisasi: respons live memakai `symbol` (mis. "USDC"), bukan `coin`.
@@ -227,11 +227,11 @@ async function runLive(args: CliArgs): Promise<void> {
     );
     if (!methodToken) {
       throw new Error(
-        `get_chain_config tidak mengembalikan ${DEMO_TOKEN_SYMBOL} di chain ${DEMO_CHAIN_ID} — berhenti sebelum create_order.`,
+        `get_chain_config did not return ${DEMO_TOKEN_SYMBOL} on chain ${DEMO_CHAIN_ID} — stopping before create_order.`,
       );
     }
     console.log(
-      `Cara bayar demo: ${methodToken.coin} ${methodToken.address} ` +
+      `Demo payment method: ${methodToken.coin} ${methodToken.address} ` +
         `(${methodToken.payment_protocol}) di ${network.name}`,
     );
 
@@ -246,7 +246,7 @@ async function runLive(args: CliArgs): Promise<void> {
       method_network: network.name,
     });
     console.log(
-      `Order dibuat: order_id=${order.order_id}, payment_request_id=${order.payment_request_id}, flow_id=${order.flow_id}`,
+      `Order created: order_id=${order.order_id}, payment_request_id=${order.payment_request_id}, flow_id=${order.flow_id}`,
     );
     if (order.payment_url) console.log(`  payment_url: ${order.payment_url}`);
 
@@ -264,12 +264,12 @@ async function runLive(args: CliArgs): Promise<void> {
       signer,
     );
     console.log("");
-    console.log(`=== HASIL AKHIR: ${flow.status} ===`);
+    console.log(`=== FINAL RESULT: ${flow.status} ===`);
     console.log(`payment_request_id: ${flow.payment_request_id}`);
     if (flow.payment_id) console.log(`payment_id: ${flow.payment_id}`);
   } finally {
     await client.close();
-    console.log("Koneksi MCP ditutup.");
+    console.log("MCP connection closed.");
   }
 }
 
@@ -288,6 +288,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error(`GAGAL: ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`FAILED: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);
 });

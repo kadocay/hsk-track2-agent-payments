@@ -114,22 +114,22 @@ export function isValidEvmAddress(address: string): boolean {
 export function validateLiveConfig(): string[] {
   const problems: string[] = [];
   if (!MERCHANT_NAME.trim()) {
-    problems.push("MERCHANT_NAME kosong — isi di .env (nama pelaporan tim).");
+    problems.push("MERCHANT_NAME is empty — set it in .env (team reporting name).");
   }
   if (!isValidEvmAddress(PAY_TO_ADDRESS)) {
     problems.push(
-      "PAY_TO_ADDRESS tidak valid — isi alamat EVM 42 karakter (0x...) di .env.",
+      "PAY_TO_ADDRESS is invalid — set a 42-character EVM address (0x...) in .env.",
     );
   }
   if (!isValidEvmAddress(PAYER_ADDRESS)) {
     problems.push(
-      "PAYER_ADDRESS tidak valid — isi alamat EVM wallet payer di .env.",
+      "PAYER_ADDRESS is invalid — set the payer wallet's EVM address in .env.",
     );
   }
   if (!ALLOWLIST_CONFIRMED) {
     problems.push(
-      "ALLOWLIST_CONFIRMED bukan 'true' — allowlist HSP belum dikonfirmasi. " +
-        "Jangan jalankan mode live sebelum HSP mengonfirmasi IP 85.190.110.42.",
+      "ALLOWLIST_CONFIRMED is not 'true' — the HSP allowlist is not confirmed. " +
+        "Do not run live mode before HSP confirms IP 85.190.110.42.",
     );
   }
   return problems;

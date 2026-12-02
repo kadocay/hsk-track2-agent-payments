@@ -94,7 +94,7 @@ export class HspMcpClient {
   private requireConnected(): Client {
     if (!this.client || !this.connected) {
       throw new Error(
-        "MCP belum terhubung. Panggil connect() dulu dari perintah CLI yang eksplisit.",
+        "MCP is not connected. Call connect() first from an explicit CLI command.",
       );
     }
     return this.client;
@@ -127,9 +127,9 @@ export class HspMcpClient {
     const missing = REQUIRED_TOOLS.filter((name) => !available.includes(name));
     if (missing.length > 0) {
       throw new Error(
-        `Tool HSP tidak lengkap — hilang: ${missing.join(", ")}. ` +
-          `Tersedia: ${available.join(", ") || "(tidak ada)"}. ` +
-          `Jangan lanjut ke langkah sign/send sebelum semua tool tersedia.`,
+        `HSP tools are incomplete — missing: ${missing.join(", ")}. ` +
+          `Available: ${available.join(", ") || "(none)"}. ` +
+          `Do not proceed to sign/send steps until all tools are available.`,
       );
     }
   }
@@ -144,7 +144,7 @@ export class HspMcpClient {
       "isError" in result &&
       result.isError
     ) {
-      throw new Error(`Tool ${name} mengembalikan error: ${extractText(result)}`);
+      throw new Error(`Tool ${name} returned an error: ${extractText(result)}`);
     }
     return parseToolText(extractText(result));
   }

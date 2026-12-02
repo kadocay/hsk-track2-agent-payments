@@ -40,32 +40,32 @@ function uniqueId(prefix: string): string {
 /** Validasi parameter order sebelum memanggil tool. Lempar error bila tidak valid. */
 export function validateCreateOrderParams(params: CreateOrderParams): void {
   if (!params.merchant_name || !params.merchant_name.trim()) {
-    throw new Error("merchant_name kosong — nama pelaporan tim wajib diisi.");
+    throw new Error("merchant_name is empty — the team reporting name is required.");
   }
   if (!isValidEvmAddress(params.pay_to)) {
     throw new Error(
-      `pay_to tidak valid ("${params.pay_to}") — harus alamat EVM 42 karakter (0x...).`,
+      `pay_to is invalid ("${params.pay_to}") — must be a 42-character EVM address (0x...).`,
     );
   }
   if (params.currency !== "USD") {
     throw new Error(
-      `amount.currency harus "USD" (diterima "${params.currency}").`,
+      `amount.currency must be "USD" (got "${params.currency}").`,
     );
   }
   const amount = Number(params.amount);
   if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error(`amount harus angka positif (diterima "${params.amount}").`);
+    throw new Error(`amount must be a positive number (got "${params.amount}").`);
   }
   if (!isValidEvmAddress(params.method_token.address)) {
     throw new Error(
-      `method_token.address tidak valid ("${params.method_token.address}") — token harus dari get_chain_config live.`,
+      `method_token.address is invalid ("${params.method_token.address}") — token must come from live get_chain_config.`,
     );
   }
   if (!params.method_network) {
-    throw new Error("method_network kosong — network harus dari get_chain_config live.");
+    throw new Error("method_network is empty — network must come from live get_chain_config.");
   }
   if (!params.method_token.coin) {
-    throw new Error("method_token.coin kosong — simbol token harus dari get_chain_config live.");
+    throw new Error("method_token.coin is empty — token symbol must come from live get_chain_config.");
   }
 }
 
@@ -165,13 +165,13 @@ export async function createOrder(
 
   if (!flowId) {
     throw new Error(
-      `create_order tidak mengembalikan flow_id (dibutuhkan get_order/prepare_payment). Respons mentah: ${JSON.stringify(result)}`,
+      `create_order did not return flow_id (needed for get_order/prepare_payment). Raw response: ${JSON.stringify(result)}`,
     );
   }
   if (!returnedPaymentRequestId) {
     throw new Error(
-      "Order TIDAK dianggap dibuat: payment_request_id tidak dihasilkan. " +
-        `Respons mentah: ${JSON.stringify(result)}`,
+      "Order NOT considered created: payment_request_id was not generated. " +
+        `Raw response: ${JSON.stringify(result)}`,
     );
   }
 

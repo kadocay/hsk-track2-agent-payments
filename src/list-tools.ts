@@ -13,12 +13,12 @@ import { HspMcpClient, REQUIRED_TOOLS } from "./mcp-client.js";
 
 async function main(): Promise<void> {
   const client = new HspMcpClient();
-  console.log("Menghubungkan ke HSP MCP QA (perintah eksplisit)...");
+  console.log("Connecting to HSP MCP QA (explicit command)...");
 
   try {
     await client.connect();
     const details = await client.listToolDetails();
-    console.log(`Tool tersedia (${details.length}):`);
+    console.log(`Tools available (${details.length}):`);
     for (const tool of details) {
       console.log(`\n  - ${tool.name}`);
       if (tool.description) console.log(`    ${tool.description}`);
@@ -27,23 +27,23 @@ async function main(): Promise<void> {
       );
     }
 
-    console.log("\nPemeriksaan tool wajib:");
+    console.log("\nRequired-tools check:");
     try {
       await client.requireTools();
       console.log(
-        `  OK — semua tool wajib tersedia: ${REQUIRED_TOOLS.join(", ")}`,
+        `  OK — all required tools are available: ${REQUIRED_TOOLS.join(", ")}`,
       );
     } catch (error) {
-      console.log(`  GAGAL — ${String(error)}`);
+      console.log(`  FAILED — ${String(error)}`);
       process.exitCode = 1;
     }
   } finally {
     await client.close();
-    console.log("Koneksi MCP ditutup.");
+    console.log("MCP connection closed.");
   }
 }
 
 main().catch((error: unknown) => {
-  console.error(`GAGAL: ${String(error)}`);
+  console.error(`FAILED: ${String(error)}`);
   process.exit(1);
 });

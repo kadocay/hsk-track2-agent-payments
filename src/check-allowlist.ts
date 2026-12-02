@@ -48,29 +48,29 @@ async function fetchText(url: string, timeoutMs = 15000): Promise<{
 }
 
 async function main(): Promise<number> {
-  console.log("=== Cek Allowlist HSP QA ===");
-  console.log(`Health endpoint : ${HSP_HEALTH_URL}`);
-  console.log(`IP yang diminta : ${ALLOWLISTED_IP} (via grup Telegram, 29 Nov 2026 21:54 WIB)`);
+  console.log("=== HSP QA Allowlist Check ===");
+  console.log(`Health endpoint: ${HSP_HEALTH_URL}`);
+  console.log(`Requested IP: ${ALLOWLISTED_IP} (via Telegram group, 29 Nov 2026 21:54 WIB)`);
   console.log("");
 
   // 1. IP egress mesin ini.
   try {
     const ip = await fetchText("https://api.ipify.org", 10000);
-    console.log(`IP egress mesin ini: ${ip.body.trim()}`);
-    console.log(`IP yang sudah ✅ di sheet: ${ALLOWLISTED_IPS.join(", ")}`);
+    console.log(`This machine's egress IP: ${ip.body.trim()}`);
+    console.log(`IPs already ✅ in the sheet: ${ALLOWLISTED_IPS.join(", ")}`);
     if (!ALLOWLISTED_IPS.includes(ip.body.trim() as never)) {
       console.log(
-        "PERHATIAN: IP egress saat ini TIDAK ADA di daftar allowlist. " +
-          "IP VPS ini statis (85.190.110.42) — bila koneksi MCP gagal, " +
-          "kemungkinan besar ini BUKAN penyebabnya. " +
-          "Tambah baris baru di sheet HSP QA Access Request untuk IP ini (jangan edit baris lama) " +
-          "atau jalankan dari mesin dengan IP yang sudah di-allowlist.",
+        "WARNING: the current egress IP is NOT on the allowlist. " +
+          "This VPS IP is static (85.190.110.42) — if the MCP connection fails, " +
+          "this is most likely NOT the cause. " +
+          "Add a new row in the HSP QA Access Request sheet for this IP (do not edit old rows) " +
+          "or run from a machine whose IP is already allowlisted.",
       );
     } else {
-      console.log("IP egress saat ini ADA di daftar allowlist.");
+      console.log("The current egress IP IS on the allowlist.");
     }
   } catch (error) {
-    console.log(`Tidak bisa membaca IP egress: ${String(error)}`);
+    console.log(`Cannot read egress IP: ${String(error)}`);
   }
   console.log("");
 
@@ -78,33 +78,33 @@ async function main(): Promise<number> {
   try {
     const result = await fetchText(HSP_HEALTH_URL);
     console.log(`Health check HTTP ${result.status}`);
-    console.log(`Respons: ${result.body.slice(0, 500)}`);
+    console.log(`Response: ${result.body.slice(0, 500)}`);
     if (result.status === 200 && result.body.includes('"status":"ok"')) {
       console.log("");
-      console.log("HASIL: endpoint HSP QA bisa dijangkau (health OK).");
+      console.log("RESULT: the HSP QA endpoint is reachable (health OK).");
       console.log(
-        "INGAT: ini BUKAN bukti allowlist aktif. Lanjutkan ke `npm run mcp:tools` " +
-          "HANYA bila HSP sudah mengonfirmasi allowlist.",
+        "NOTE: this is NOT proof the allowlist is active. Continue to `npm run mcp:tools` " +
+          "ONLY once HSP has confirmed the allowlist.",
       );
       return 0;
     }
     if (result.status === 403 && result.body.includes("Cloudflare")) {
       console.log("");
       console.log(
-        "HASIL: TIDAK DAPAT DISIMPULKAN — Cloudflare memblokir request polos dari VM ini (HTTP 403).",
+        "RESULT: INCONCLUSIVE — Cloudflare blocks plain requests from this VM (HTTP 403).",
       );
       console.log(
-        "Ini proteksi bot Cloudflare, BUKAN status allowlist HSP. Tunggu konfirmasi HSP, " +
-          "lalu uji koneksi MCP lewat `npm run mcp:tools`.",
+        "This is Cloudflare bot protection, NOT the HSP allowlist status. Wait for HSP confirmation, " +
+          "then test the MCP connection via `npm run mcp:tools`.",
       );
       return 2;
     }
     console.log("");
-    console.log(`HASIL: health check tidak OK (HTTP ${result.status}). Laporkan apa adanya.`);
+    console.log(`RESULT: health check not OK (HTTP ${result.status}). Report as-is.`);
     return 1;
   } catch (error) {
     console.log("");
-    console.log(`HASIL: health check gagal — error jaringan: ${String(error)}`);
+    console.log(`RESULT: health check failed — network error: ${String(error)}`);
     return 1;
   }
 }

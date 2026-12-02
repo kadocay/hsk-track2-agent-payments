@@ -14,12 +14,12 @@ import { HspMcpClient } from "./mcp-client.js";
 
 async function main(): Promise<void> {
   const client = new HspMcpClient();
-  console.log("Menghubungkan ke HSP MCP QA (perintah eksplisit)...");
+  console.log("Connecting to HSP MCP QA (explicit command)...");
 
   try {
     await client.connect();
     const config = await client.callTool("get_chain_config", {});
-    console.log("get_chain_config (mentah):");
+    console.log("get_chain_config (raw):");
     console.log(JSON.stringify(config, null, 2));
 
     const outPath = path.resolve(process.cwd(), "docs", "chain-config-qa.json");
@@ -33,14 +33,14 @@ async function main(): Promise<void> {
       ) + "\n",
       "utf-8",
     );
-    console.log(`\nTersimpan ke ${outPath}`);
+    console.log(`\nSaved to ${outPath}`);
 
     const record =
       config !== null && typeof config === "object" && !Array.isArray(config)
         ? (config as Record<string, unknown>)
         : null;
     const tokens = Array.isArray(record?.tokens) ? record.tokens : [];
-    console.log(`\nToken (${tokens.length}):`);
+    console.log(`\nTokens (${tokens.length}):`);
     for (const token of tokens) {
       const t = token as Record<string, unknown>;
       console.log(
@@ -50,11 +50,11 @@ async function main(): Promise<void> {
     }
   } finally {
     await client.close();
-    console.log("Koneksi MCP ditutup.");
+    console.log("MCP connection closed.");
   }
 }
 
 main().catch((error: unknown) => {
-  console.error(`GAGAL: ${String(error)}`);
+  console.error(`FAILED: ${String(error)}`);
   process.exit(1);
 });

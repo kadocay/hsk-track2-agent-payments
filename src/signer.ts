@@ -32,10 +32,10 @@ export async function askConfirm(question: string): Promise<boolean> {
   });
   try {
     const answer = await new Promise<string>((resolve) => {
-      rl.question(`${question} (ketik "YA" untuk lanjut): `, resolve);
+      rl.question(`${question} (type "YES" to continue): `, resolve);
     });
     const normalized = answer.trim().toLowerCase();
-    return normalized === "ya" || normalized === "y";
+    return normalized === "yes" || normalized === "y";
   } finally {
     rl.close();
   }
@@ -69,30 +69,30 @@ export class ManualSigner implements PayerSigner {
 
   async signPayload(payload: SigningPayload): Promise<string> {
     console.log("");
-    console.log("=== TANDA TANGAN MANUAL (wallet payer) ===");
-    console.log(`Jenis penandatanganan: ${payload.kind}`);
-    console.log("Payload yang harus ditandatangani (salin persis ke wallet):");
+    console.log("=== MANUAL SIGNING (payer wallet) ===");
+    console.log(`Signing type: ${payload.kind}`);
+    console.log("Payload to sign (copy exactly into your wallet):");
     console.log("---");
     console.log(payload.data);
     console.log("---");
     console.log(
-      "Buka wallet payer (mis. OKX Agentic Wallet), tanda tangani payload di atas,",
+      "Open the payer wallet (e.g. OKX Agentic Wallet) and sign the payload above,",
     );
-    console.log("lalu tempel signature (hex, awalan 0x) di bawah ini.");
+    console.log("then paste the signature (hex, 0x-prefixed) below.");
     const signature = (await askInput("Signature (0x...): ")).trim();
     if (!/^0x[0-9a-fA-F]+$/.test(signature)) {
       throw new Error(
-        "Signature tidak valid — harus hex diawali 0x. Pembayaran DIBATALKAN, tidak ada yang dikirim.",
+        "Invalid signature — must be 0x-prefixed hex. Payment CANCELLED, nothing was sent.",
       );
     }
     if (signature.length !== 132) {
       console.log(
-        `PERINGATAN: panjang signature ${signature.length} karakter (standar ECDSA 132). ` +
-          `Lanjutkan hanya bila jenis signature ini memang yang diminta HSP (mis. EIP-3009/Permit2).`,
+        `WARNING: signature length is ${signature.length} characters (ECDSA standard is 132). ` +
+          `Continue only if this signature type is really what HSP asked for (e.g. EIP-3009/Permit2).`,
       );
-      const ok = await askConfirm("Lanjutkan dengan signature ini?");
+      const ok = await askConfirm("Continue with this signature?");
       if (!ok) {
-        throw new Error("Dibatalkan pengguna — pembayaran tidak dikirim.");
+        throw new Error("Cancelled by user — payment not sent.");
       }
     }
     return signature;

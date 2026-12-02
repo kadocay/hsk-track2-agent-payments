@@ -43,7 +43,7 @@ this project closes.
    re-check with `query_payment`.
 
 **Safety by design.** No private key, seed, or secret ever touches the code —
-signing is manual, in the payer's own wallet (OKX Agentic Wallet). Every
+signing is manual, in the payer's own wallet (Rabby, Sepolia network). Every
 sign/send step requires an explicit confirmation. Token addresses, decimals,
 and payment protocols are never hardcoded; they come from `get_chain_config`
 at runtime.

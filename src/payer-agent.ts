@@ -148,32 +148,32 @@ export function parsePreparedPayment(
 
   if (!tokenTotalRaw || !/^\d+$/.test(tokenTotalRaw)) {
     throw new Error(
-      `prepare_payment tidak mengembalikan token_total_raw yang valid. Respons: ${JSON.stringify(result)}`,
+      `prepare_payment did not return a valid token_total_raw. Response: ${JSON.stringify(result)}`,
     );
   }
   if (!tokenAddress || !/^0x[0-9a-fA-F]{40}$/.test(tokenAddress)) {
     throw new Error(
-      `prepare_payment tidak mengembalikan alamat token yang valid. Respons: ${JSON.stringify(result)}`,
+      `prepare_payment did not return a valid token address. Response: ${JSON.stringify(result)}`,
     );
   }
   if (eip712 === undefined || eip712 === null) {
     throw new Error(
-      `prepare_payment tidak mengembalikan eip712 (data yang harus ditandatangani). Respons: ${JSON.stringify(result)}`,
+      `prepare_payment did not return eip712 (the data to sign). Response: ${JSON.stringify(result)}`,
     );
   }
   if (!cartHash) {
     throw new Error(
-      `prepare_payment tidak mengembalikan cart_hash. Respons: ${JSON.stringify(result)}`,
+      `prepare_payment did not return cart_hash. Response: ${JSON.stringify(result)}`,
     );
   }
   if (paymentPayload === undefined || paymentPayload === null) {
     throw new Error(
-      `prepare_payment tidak mengembalikan payment_payload. Respons: ${JSON.stringify(result)}`,
+      `prepare_payment did not return payment_payload. Response: ${JSON.stringify(result)}`,
     );
   }
   if (paymentMandateContents === undefined || paymentMandateContents === null) {
     throw new Error(
-      `prepare_payment tidak mengembalikan payment_mandate_contents. Respons: ${JSON.stringify(result)}`,
+      `prepare_payment did not return payment_mandate_contents. Response: ${JSON.stringify(result)}`,
     );
   }
   return {
@@ -205,7 +205,7 @@ export function parsePaymentMandateJson(result: unknown): string {
     return JSON.stringify(value);
   }
   throw new Error(
-    `finalize_payment tidak mengembalikan payment_mandate_json. Respons: ${JSON.stringify(result)}`,
+    `finalize_payment did not return payment_mandate_json. Response: ${JSON.stringify(result)}`,
   );
 }
 
@@ -282,12 +282,12 @@ export async function payOrder(
     order.protocol,
   );
   console.log(
-    `[payer] total yang harus dibayar: ${prepared.token_total_raw} ` +
+    `[payer] total to pay: ${prepared.token_total_raw} ` +
       `(raw units) token ${prepared.coin || "?"} ${prepared.token_address} ` +
       `(decimals ${prepared.decimals}, ${prepared.payment_protocol || "protocol?"})`,
   );
   if (prepared.quote_expires_at) {
-    console.log(`[payer] lock quote sampai: ${prepared.quote_expires_at}`);
+    console.log(`[payer] quote locked until: ${prepared.quote_expires_at}`);
   }
 
   // 3. CEK SALDO — jangan tanda tangan bila kurang.
@@ -304,35 +304,35 @@ export async function payOrder(
   );
   if (balance.checked) {
     console.log(
-      `[payer] saldo payer on-chain: ${balance.balanceRaw} (butuh ${prepared.token_total_raw})`,
+      `[payer] payer on-chain balance: ${balance.balanceRaw} (needs ${prepared.token_total_raw})`,
     );
     if (!balance.sufficient) {
       throw new Error(
-        "SALDO TIDAK MENCUKUPI — pembayaran DIBATALKAN sebelum tanda tangan. " +
-          "Minta tim mendanai wallet payer secara manual, lalu jalankan lagi.",
+        "INSUFFICIENT BALANCE — payment CANCELLED before signing. " +
+          "Ask the team to fund the payer wallet manually, then run again.",
       );
     }
   } else {
     console.log(
-      "[payer] PAYER_BALANCE_RPC_URL tidak diisi — saldo tidak bisa dicek on-chain.",
+      "[payer] PAYER_BALANCE_RPC_URL is not set — balance cannot be checked on-chain.",
     );
     const ok = await askConfirm(
-      `Apakah wallet payer ${payerAddress} BENAR-BENAR memegang ` +
+      `Does payer wallet ${payerAddress} REALLY hold ` +
         `>= ${prepared.token_total_raw} (raw units) token ${prepared.token_address}?`,
     );
     if (!ok) {
       throw new Error(
-        "Saldo tidak dikonfirmasi — pembayaran DIBATALKAN sebelum tanda tangan.",
+        "Balance not confirmed — payment CANCELLED before signing.",
       );
     }
   }
 
   // 4. Konfirmasi eksplisit SEBELUM tanda tangan.
   const confirmSign = await askConfirm(
-    "Lanjut ke tanda tangan eip712 di wallet payer?",
+    "Proceed to eip712 signing in the payer wallet?",
   );
   if (!confirmSign) {
-    throw new Error("Dibatalkan pengguna sebelum tanda tangan — tidak ada yang dikirim.");
+    throw new Error("Cancelled by user before signing — nothing was sent.");
   }
 
   // 5. Tanda tangan MANUAL eip712 dari prepare_payment di wallet payer.
@@ -342,7 +342,7 @@ export async function payOrder(
       : JSON.stringify(prepared.eip712);
   const signingPayload: SigningPayload = { data: eip712Data, kind: "eip712" };
   const signature = await signer.signPayload(signingPayload);
-  console.log("[payer] signature diterima (tidak ditampilkan / tidak disimpan).");
+  console.log("[payer] signature received (not displayed / not stored).");
 
   // 6. Finalize — ubah signature jadi PaymentMandate yang bisa disubmit.
   console.log("[payer] finalize_payment ...");
@@ -357,10 +357,10 @@ export async function payOrder(
 
   // 7. Konfirmasi eksplisit SEBELUM pengiriman on-chain.
   const confirmSend = await askConfirm(
-    "Kirim pembayaran ini ke HSP Gateway (submit_payment)?",
+    "Send this payment to the HSP Gateway (submit_payment)?",
   );
   if (!confirmSend) {
-    throw new Error("Dibatalkan pengguna sebelum submit — signature dibuang, tidak ada yang dikirim.");
+    throw new Error("Cancelled by user before submit — signature discarded, nothing was sent.");
   }
 
   // 8. Submit pembayaran.
@@ -372,7 +372,7 @@ export async function payOrder(
 
   // 9. Poll status sampai payment-finalized / payment-safe / payment-failed.
   console.log(
-    `[payer] menunggu hasil via query_payment (maks ${maxPollAttempts}x ${pollIntervalMs}ms)...`,
+    `[payer] waiting for the result via query_payment (max ${maxPollAttempts}x ${pollIntervalMs}ms)...`,
   );
   for (let attempt = 1; attempt <= maxPollAttempts; attempt++) {
     const flow = parsePaymentFlow(
@@ -392,7 +392,7 @@ export async function payOrder(
     if (attempt < maxPollAttempts) await sleep(pollIntervalMs);
   }
   throw new Error(
-    `Status pembayaran tidak mencapai payment-finalized/payment-safe/payment-failed setelah ${maxPollAttempts} percobaan. ` +
-      "Cek manual via query_payment dengan payment_request_id yang sama.",
+    `Payment status did not reach payment-finalized/payment-safe/payment-failed after ${maxPollAttempts} attempts. ` +
+      "Check manually via query_payment with the same payment_request_id.",
   );
 }
