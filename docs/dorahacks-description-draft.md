@@ -1,6 +1,8 @@
 # DoraHacks Submission Draft — Track 2 Agent Payments
 
-**Prepared:** 1 Dec 2026, 17:40 WIB (research stage — NOT submitted)
+**Prepared:** 1 Dec 2026, 17:40 WIB — **updated 2 Dec 20:35 WIB with live
+demo evidence (payment-safe, tx verified); video file ready, upload link
+pending. NOT submitted yet.**
 **Deadline:** Thu 3 Dec 2026, 11:00 WIB (internal target 09:00 WIB)
 **Hackathon:** HSK Chain Horizon Hackathon · Seoul — https://dorahacks.io/hackathon/hskchainseoul/detail
 **Track:** Track 2 — Agent Payments & A2A Settlement
@@ -46,39 +48,50 @@ sign/send step requires an explicit confirmation. Token addresses, decimals,
 and payment protocols are never hardcoded; they come from `get_chain_config`
 at runtime.
 
-**Demo evidence.** [FILL AFTER DEC 2 DEMO — live run from the VPS
-85.190.110.42, amount 1 USD, target SUCCESS. Paste `payment_request_id` and
-final status here, and the video link below.]
+**Demo evidence.** Live run 2 Dec 2026 ~20:15 WIB from the VPS
+85.190.110.42, amount 1 USD, on Ethereum Sepolia (chain 11155111, USDC
+0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238, EIP-3009):
 
-- Live demo: [payment_request_id + query_payment status — FILL IN]
-- Demo video (2–3 min): [VIDEO LINK — FILL IN]
+- Live demo: `payment_request_id` **PAY-mx65crpp-3c80** (order
+  ORDER-mx65crpp-a72f, flow ed031ea0-e8b9-40cc-8054-823918ef2b80) —
+  final status **`payment-safe`** ("Block safe confirmed", HSP
+  `query_payment`). On-chain: tx
+  `0xb0e0ffebdf7227508090cf6f8bb48abdb43a014ce0017a18e176c66fa9431937`
+  (Sepolia block 12256918), merchant received exactly 1.000301 USDC.
+  Etherscan: https://sepolia.etherscan.io/tx/0xb0e0ffebdf7227508090cf6f8bb48abdb43a014ce0017a18e176c66fa9431937
+  Full log: `docs/demo-live-log.txt` in the repo.
+- Demo video (2 min 30 s): [VIDEO LINK — file ready at
+  `docs/demo-video.mp4`, upload to YouTube unlisted pending]
 
-**Honest status note (keep in the description if the live demo is not ready
-by submission time — do not claim a live demo that did not happen):**
-The live HSP connection was initially blocked from our first machine
-(Cloudflare 403 + unstable egress IP), so execution moved to a VPS with a
-static IP (85.190.110.42) after HSP allowlisting. [If submitting on dry-run:
-"The video shows a dry-run simulation and says so clearly; the full flow,
-balance guard, and manual signing are exactly as shown."]
+**How it ran.** The demo's own poll loop (24×5 s) timed out while the HSP
+status was still `payment-included`; the payment itself had already executed
+on-chain, and a manual `query_payment` right after confirmed
+`payment-safe`. The video shows this sequence truthfully — no status in it
+is staged.
 
 **Next step if we win.** Winners must deploy on HSK Chain mainnet to claim
 the prize — the settlement flow is built to carry over to mainnet (chain ID
-177; QA/testnet used here is chain ID 133).
+177). The live demo ran on Ethereum Sepolia (chain 11155111) per the official
+HSP payment-testing path (Circle faucet); the code is config-driven and the
+HSK testnet path (chain ID 133) is available via `.env`.
 
-## DoraHacks form checklist (status 1 Dec 17:40 WIB)
+## DoraHacks form checklist (status 2 Dec 20:35 WIB)
 
-- [x] Repo public, code pushed (latest commit 9d9be67; see note below)
+- [x] Repo public, code pushed (latest commit b7c6404)
 - [x] Repo hygiene checked 1 Dec 17:40 WIB: `git ls-files` shows only
       `.env.example` matching env/pem/key/secret — no `.env`, no private key,
       no `node_modules/` or `dist/` tracked
-- [ ] `BUILD-VPS-2026-12-01.md` is still untracked locally — commit + push it
-      before submitting so the repo matches the workspace
+- [x] `BUILD-VPS-2026-12-01.md` tracked in the repo
 - [ ] DoraHacks registration — UNVERIFIED (page earlier showed "Submit Build" /
       "Unregister", suggesting the account may already be registered; confirm
       in the browser before submitting)
-- [ ] Live demo end-to-end (HSP ✅ for VPS IP 85.190.110.42 arrived 2 Dec 19:20 WIB, row 51; run `mcp:tools` → `mcp:chain-config` → live demo 1 USD from the VPS, then record the video)
-- [ ] Demo video recorded (script ready in `docs/demo-video-script.md`,
-      2–3 min, terminal + narration) and uploaded (YouTube unlisted / Loom)
+- [x] Live demo end-to-end — DONE 2 Dec ~20:15 WIB: Sepolia, 1 USD,
+      `payment_request_id` PAY-mx65crpp-3c80, status `payment-safe`, tx
+      0xb0e0ffebdf7227508090cf6f8bb48abdb43a014ce0017a18e176c66fa9431937
+      (log `docs/demo-live-log.txt`)
+- [x] Demo video recorded (2 min 30 s, terminal + narration, file
+      `docs/demo-video.mp4`) — [ ] upload to YouTube unlisted / Loom, paste
+      link above
 - [ ] All DoraHacks required fields filled, GitHub + video links pasted
 
 ## After submitting
