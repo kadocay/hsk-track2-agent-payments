@@ -209,6 +209,10 @@ async function runLive(args: CliArgs): Promise<void> {
         "get_chain_config tidak mengembalikan token — berhenti sebelum create_order.",
       );
     }
+    // Normalisasi: respons live memakai `symbol` (mis. "USDC"), bukan `coin`.
+    for (const token of tokens) {
+      if (!token.coin && token.symbol) token.coin = token.symbol;
+    }
     for (const token of tokens) {
       console.log(
         `  token: ${token.coin} ${token.address} (chain ${token.chain_id ?? "?"}, decimals ${token.decimals}, ${token.payment_protocol})`,
