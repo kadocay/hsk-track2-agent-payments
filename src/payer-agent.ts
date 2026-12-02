@@ -236,7 +236,7 @@ export interface PayOrderInput {
 }
 
 export interface PayOrderOptions {
-  /** Jumlah maksimum percobaan query_payment (default 24 x 5 detik = 2 menit). */
+  /** Jumlah maksimum percobaan query_payment (default 72 x 5 detik = 6 menit). */
   maxPollAttempts?: number;
   /** Jeda antar query_payment dalam milidetik (default 5000). */
   pollIntervalMs?: number;
@@ -259,7 +259,7 @@ export async function payOrder(
   signer: PayerSigner,
   options: PayOrderOptions = {},
 ): Promise<PaymentFlow> {
-  const maxPollAttempts = options.maxPollAttempts ?? 24;
+  const maxPollAttempts = options.maxPollAttempts ?? 72;
   const pollIntervalMs = options.pollIntervalMs ?? 5000;
   const payerAddress = await signer.getAddress();
 

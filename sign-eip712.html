@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign EIP-712 — HSK Track 2 Demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; color: #111; }
+  h1 { font-size: 20px; }
+  textarea { width: 100%; height: 180px; font-family: monospace; font-size: 12px; }
+  button { padding: 10px 16px; margin: 6px 6px 6px 0; font-size: 15px; cursor: pointer; }
+  #sig { word-break: break-all; font-family: monospace; background: #f2f2f2; padding: 12px; }
+  .ok { color: green; } .bad { color: red; } .warn { color: #a60; }
+  small { color: #555; }
+</style>
+</head>
+<body>
+<h1>Sign EIP-712 — HSK Track 2 Demo (Sepolia)</h1>
+<p>Wallet payer yang harus dipakai: <b>0xF2Cb9f4C60EE4727E1523a28d00927fa4A61e10B</b><br>
+<small>Halaman ini HANYA menandatangani data EIP-712 yang kamu tempel. Tidak ada private key / seed yang dikirim ke mana pun. Buka file ini langsung di Chrome yang ada Rabby-nya.</small></p>
+
+<p>
+  <button id="connectBtn">1. Connect Rabby</button>
+  <button id="chainBtn">2. Pindah ke Sepolia</button>
+</p>
+<p id="status">Belum terhubung.</p>
+
+<label for="typedData"><b>3. Tempel EIP-712 JSON dari terminal demo:</b></label><br>
+<textarea id="typedData" placeholder='{"domain":{...},"types":{...},"primaryType":"...","message":{...}}'></textarea><br>
+<button id="signBtn">4. Sign di Rabby</button>
+
+<h3>Signature (salin ini ke kccy):</h3>
+<div id="sig">(belum ada)</div>
+<p><button id="copyBtn">Salin signature</button></p>
+<p id="verify"></p>
+
+<script>
+const PAYER = "0xF2Cb9f4C60EE4727E1523a28d00927fa4A61e10B".toLowerCase();
+const SEPOLIA_CHAIN_ID = "0xaa36a7"; // 11155111
+const statusEl = document.getElementById("status");
+const sigEl = document.getElementById("sig");
+const verifyEl = document.getElementById("verify");
+let account = null;
+
+function setStatus(msg, cls) {
+  statusEl.textContent = msg;
+  statusEl.className = cls || "";
+}
+
+async function connect() {
+  if (!window.ethereum) { setStatus("Rabby / wallet tidak terdeteksi di browser ini. Buka file ini di Chrome yang ada Rabby.", "bad"); return; }
+  try {
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = accounts[0];
+    if (account.toLowerCase() === PAYER) {
+      setStatus("Terhubung: " + account + " — COCOK dengan wallet payer.", "ok");
+    } else {
+      setStatus("Terhubung: " + account + " — BUKAN wallet payer! Ganti akun Rabby ke " + PAYER, "bad");
+    }
+  } catch (e) { setStatus("Gagal connect: " + (e && e.message ? e.message : e), "bad"); }
+}
+
+async function switchChain() {
+  if (!window.ethereum) { setStatus("Wallet tidak terdeteksi.", "bad"); return; }
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: SEPOLIA_CHAIN_ID }] });
+    setStatus("Chain sekarang: Sepolia.", "ok");
+  } catch (e) {
+    if (e && e.code === 4902) {
+      try {
+        await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: SEPOLIA_CHAIN_ID, chainName: "Sepolia", nativeCurrency: { name: "Sepolia ETH", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"], blockExplorerUrls: ["https://sepolia.etherscan.io"] }] });
+        setStatus("Sepolia ditambahkan + dipakai.", "ok");
+      } catch (e2) { setStatus("Gagal tambah Sepolia: " + (e2 && e2.message ? e2.message : e2), "bad"); }
+    } else { setStatus("Gagal pindah chain: " + (e && e.message ? e.message : e), "bad"); }
+  }
+}
+
+async function sign() {
+  if (!account) { setStatus("Connect dulu (tombol 1).", "bad"); return; }
+  if (account.toLowerCase() !== PAYER) { setStatus("Akun yang terhubung BUKAN wallet payer. Ganti akun dulu.", "bad"); return; }
+  let typed;
+  try { typed = JSON.parse(document.getElementById("typedData").value); }
+  catch (e) { setStatus("JSON tidak valid: " + e.message, "bad"); return; }
+  try {
+    const sig = await window.ethereum.request({
+      method: "eth_signTypedData_v4",
+      params: [account, JSON.stringify(typed)],
+    });
+    sigEl.textContent = sig;
+    verifyEl.textContent = "Panjang signature: " + sig.length + " karakter (standar ECDSA 132). Salin dan kirim ke kccy.";
+    verifyEl.className = sig.length === 132 ? "ok" : "warn";
+  } catch (e) { setStatus("Gagal sign: " + (e && e.message ? e.message : e), "bad"); }
+}
+
+document.getElementById("connectBtn").addEventListener("click", connect);
+document.getElementById("chainBtn").addEventListener("click", switchChain);
+document.getElementById("signBtn").addEventListener("click", sign);
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const t = sigEl.textContent;
+  if (!t || t === "(belum ada)") return;
+  try { await navigator.clipboard.writeText(t); verifyEl.textContent = "Signature disalin."; } catch (e) { verifyEl.textContent = "Gagal salin otomatis — blok manual signature di atas."; }
+});
+if (window.ethereum) {
+  window.ethereum.on("accountsChanged", (accs) => {
+    account = accs && accs[0] ? accs[0] : null;
+    if (account) setStatus(account.toLowerCase() === PAYER ? "Terhubung: " + account + " — COCOK dengan wallet payer." : "Terhubung: " + account + " — BUKAN wallet payer!", account.toLowerCase() === PAYER ? "ok" : "bad");
+    else setStatus("Terputus.", "bad");
+  });
+}
+</script>
+</body>
+</html>
