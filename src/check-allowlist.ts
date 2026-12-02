@@ -61,8 +61,8 @@ async function main(): Promise<number> {
     if (!ALLOWLISTED_IPS.includes(ip.body.trim() as never)) {
       console.log(
         "PERHATIAN: IP egress saat ini TIDAK ADA di daftar allowlist. " +
-          "Egress VM ini tidak stabil (NAT pool 104.29.192.x–200.x, berubah tiap request) — " +
-          "bila koneksi MCP gagal, kemungkinan besar ini penyebabnya. " +
+          "IP VPS ini statis (85.190.110.42) — bila koneksi MCP gagal, " +
+          "kemungkinan besar ini BUKAN penyebabnya. " +
           "Tambah baris baru di sheet HSP QA Access Request untuk IP ini (jangan edit baris lama) " +
           "atau jalankan dari mesin dengan IP yang sudah di-allowlist.",
       );

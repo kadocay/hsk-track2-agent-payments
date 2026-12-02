@@ -82,16 +82,11 @@ export const HSK_TESTNET_RPC_URL = process.env.HSK_TESTNET_RPC_URL ?? "";
 /** Jumlah demo dalam USD (amount.currency HARUS "USD"). */
 export const DEMO_AMOUNT_USD = process.env.DEMO_AMOUNT_USD ?? "1";
 
-/** IP yang sudah di-allowlist HSP (rows 42–45 sheet, dicek ✅ 1 Des 2026 12:35 WIB). */
-export const ALLOWLISTED_IPS = [
-  "104.29.197.139",
-  "104.29.194.57",
-  "104.29.194.33",
-  "104.29.193.195",
-] as const;
+/** IP yang sudah di-allowlist HSP (VPS 85.190.110.42, row 51 sheet, dicek ✅ 2 Des 2026 19:20 WIB). */
+export const ALLOWLISTED_IPS = ["85.190.110.42"] as const;
 
-/** IP yang diminta allowlist-nya ke HSP (via grup Telegram, 29 Nov 2026 21:54 WIB). */
-export const ALLOWLISTED_IP = "104.29.194.57";
+/** IP yang diminta allowlist-nya ke HSP (via grup Telegram, 29 Nov 2026 21:54 WIB; pindah ke VPS 1 Des 2026). */
+export const ALLOWLISTED_IP = "85.190.110.42";
 
 /** Apakah allowlist sudah dikonfirmasi HSP (diisi manual setelah ada konfirmasi). */
 export const ALLOWLIST_CONFIRMED =
@@ -121,7 +116,7 @@ export function validateLiveConfig(): string[] {
   if (!ALLOWLIST_CONFIRMED) {
     problems.push(
       "ALLOWLIST_CONFIRMED bukan 'true' — allowlist HSP belum dikonfirmasi. " +
-        "Jangan jalankan mode live sebelum HSP mengonfirmasi IP 104.29.194.57.",
+        "Jangan jalankan mode live sebelum HSP mengonfirmasi IP 85.190.110.42.",
     );
   }
   return problems;

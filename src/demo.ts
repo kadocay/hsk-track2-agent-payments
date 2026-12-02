@@ -18,6 +18,7 @@
 import {
   ALLOWLIST_CONFIRMED,
   DEMO_AMOUNT_USD,
+  HSK_TESTNET_CHAIN_ID,
   HSP_MCP_URL,
   MERCHANT_NAME,
   PAY_TO_ADDRESS,
@@ -77,7 +78,7 @@ Penggunaan:
 
   npm run demo -- --confirm --allowlist-confirmed [--amount 1] [--pay-to 0x...] [--merchant-name kadocay]
       Mode LIVE: alur merchant -> payer via HSP MCP QA.
-      Syarat: HSP sudah mengonfirmasi allowlist (4 IP ✅ di sheet, 1 Des 2026),
+      Syarat: HSP sudah mengonfirmasi allowlist (VPS 85.190.110.42 ✅ di sheet, 2 Des 2026),
       .env sudah diisi (PAY_TO_ADDRESS, PAYER_ADDRESS), dan wallet payer
       sudah didanai manual dengan test token.
       Langkah sign/send tetap meminta konfirmasi "YA" di terminal.
@@ -126,7 +127,7 @@ async function runDryRun(args: CliArgs): Promise<void> {
 
   // Langkah 6 — submit + poll.
   console.log("[sim] 6. submit_payment + query_payment");
-  console.log("      -> FLOW_CREATED -> PAYMENT_SUBMITTED -> VERIFYING -> SUCCESS");
+  console.log("      -> payment-required -> payment-submitted -> payment-verified -> payment-processing -> payment-included -> payment-safe -> payment-finalized");
   console.log("");
   console.log("=== DRY-RUN SELESAI: alur simulasi lengkap, 0 koneksi jaringan ===");
   console.log("Untuk mode live: isi .env, tunggu konfirmasi allowlist HSP, lalu");
@@ -187,10 +188,20 @@ async function runLive(args: CliArgs): Promise<void> {
     console.log("Semua tool wajib tersedia.");
 
     // Token SELALU dari get_chain_config saat runtime — tidak pernah hardcode.
+    // Bentuk LIVE: {networks: [...], tokens: [...]} — network hashkey-testnet
+    // (chain 133) + token USDC-nya dipilih dari respons ini.
     const chainConfig = (await client.callTool("get_chain_config", {})) as ChainConfig;
+    const networks = Array.isArray(chainConfig.networks) ? chainConfig.networks : [];
+    const network = networks.find(
+      (n) => n.chain_id === HSK_TESTNET_CHAIN_ID || n.name === "hashkey-testnet",
+    );
+    if (!network) {
+      throw new Error(
+        `get_chain_config tidak mengembalikan network hashkey-testnet (chain ${HSK_TESTNET_CHAIN_ID}) — berhenti sebelum create_order.`,
+      );
+    }
     console.log(
-      `Chain config: network=${String(chainConfig.network ?? "?")}, ` +
-        `chain_id=${String(chainConfig.chain_id ?? "?")}`,
+      `Chain config: network=${network.name}, chain_id=${network.chain_id}`,
     );
     const tokens = Array.isArray(chainConfig.tokens) ? chainConfig.tokens : [];
     if (tokens.length === 0) {
@@ -200,9 +211,21 @@ async function runLive(args: CliArgs): Promise<void> {
     }
     for (const token of tokens) {
       console.log(
-        `  token: ${token.coin} ${token.address} (decimals ${token.decimals}, ${token.payment_protocol})`,
+        `  token: ${token.coin} ${token.address} (chain ${token.chain_id ?? "?"}, decimals ${token.decimals}, ${token.payment_protocol})`,
       );
     }
+    const methodToken = tokens.find(
+      (t) => t.chain_id === HSK_TESTNET_CHAIN_ID && t.coin === "USDC",
+    );
+    if (!methodToken) {
+      throw new Error(
+        `get_chain_config tidak mengembalikan USDC di chain ${HSK_TESTNET_CHAIN_ID} — berhenti sebelum create_order.`,
+      );
+    }
+    console.log(
+      `Cara bayar demo: ${methodToken.coin} ${methodToken.address} ` +
+        `(${methodToken.payment_protocol}) di ${network.name}`,
+    );
 
     // Merchant: buat order.
     const order = await createOrder(client, {
@@ -211,9 +234,11 @@ async function runLive(args: CliArgs): Promise<void> {
       amount: args.amount,
       currency: "USD",
       description: "HSK Hackathon Track 2 demo — agent-to-agent payment",
+      method_token: methodToken,
+      method_network: network.name,
     });
     console.log(
-      `Order dibuat: order_id=${order.order_id}, payment_request_id=${order.payment_request_id}`,
+      `Order dibuat: order_id=${order.order_id}, payment_request_id=${order.payment_request_id}, flow_id=${order.flow_id}`,
     );
     if (order.payment_url) console.log(`  payment_url: ${order.payment_url}`);
 
@@ -221,8 +246,13 @@ async function runLive(args: CliArgs): Promise<void> {
     const signer = new ManualSigner(PAYER_ADDRESS);
     const flow = await payOrder(
       client,
-      order.order_id,
-      order.payment_request_id,
+      {
+        flowId: order.flow_id,
+        paymentRequestId: order.payment_request_id,
+        merchantName: args.merchantName,
+        token: methodToken,
+        protocol: methodToken.payment_protocol,
+      },
       signer,
     );
     console.log("");

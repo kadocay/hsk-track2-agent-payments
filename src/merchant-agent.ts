@@ -1,16 +1,21 @@
 /**
  * Merchant-agent: membuat order + Cart Mandate lewat HSP MCP QA.
  *
+ * BENTUK LIVE (diperiksa 2 Des 2026 via `npm run mcp:tools` — lihat
+ * docs/tools-live-schema.txt): create_order({merchant_name, pay_to,
+ * cart_mandate}) — TIDAK ADA amount/currency/description di level atas.
+ * cart_mandate.contents berisi id (order ID), cart_expiry (RFC3339),
+ * dan payment_request dengan method_data (satu item per cara bayar) +
+ * details (id -> payment_request_id, display_items, total). Server
+ * menimpa contents.merchant_name dan menandatangani merchant_authorization
+ * sendiri. details.id HARUS unik per merchant (dipakai jadi payment_request_id).
  * Aturan dari Agentic Payment Guide (wajib dipatuhi):
  * - merchant_name adalah nama pelaporan tim — HARUS sama persis di semua order.
  * - pay_to adalah alamat EVM penerima, 42 karakter diawali 0x.
  * - amount.currency HARUS "USD".
  * - JANGAN kirim merchant_authorization (server HSP yang membuatnya).
  * - Order hanya dianggap dibuat bila payment_request_id dihasilkan.
- *
- * CATATAN SKELETON: bentuk argumen tool create_order di bawah mengikuti
- * panduan. Bila schema tool live berbeda, jalankan dulu `npm run mcp:tools`
- * (mencetak inputSchema tiap tool) lalu sesuaikan SATU tempat ini saja.
+ * - Setelah create_order, panggil get_order dengan flow_id SEBELUM tanda tangan.
  */
 
 import type { HspMcpClient } from "./mcp-client.js";
@@ -25,6 +30,11 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 
 function asString(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+/** ID unik untuk order / payment request (unik per merchant). */
+function uniqueId(prefix: string): string {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(16).slice(2, 6)}`;
 }
 
 /** Validasi parameter order sebelum memanggil tool. Lempar error bila tidak valid. */
@@ -46,6 +56,74 @@ export function validateCreateOrderParams(params: CreateOrderParams): void {
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new Error(`amount harus angka positif (diterima "${params.amount}").`);
   }
+  if (!isValidEvmAddress(params.method_token.address)) {
+    throw new Error(
+      `method_token.address tidak valid ("${params.method_token.address}") — token harus dari get_chain_config live.`,
+    );
+  }
+  if (!params.method_network) {
+    throw new Error("method_network kosong — network harus dari get_chain_config live.");
+  }
+  if (!params.method_token.coin) {
+    throw new Error("method_token.coin kosong — simbol token harus dari get_chain_config live.");
+  }
+}
+
+/**
+ * Bangun cart_mandate sesuai schema live create_order.
+ * Satu method_data: token dari get_chain_config (network, chain_id,
+ * contract_address, coin). Tanpa modifiers (tidak ada biaya tambahan).
+ * details.id menjadi payment_request_id — HARUS unik per merchant.
+ */
+export function buildCartMandate(
+  params: CreateOrderParams,
+  orderId: string,
+  paymentRequestId: string,
+): Record<string, unknown> {
+  const value = Number(params.amount).toFixed(2);
+  const label =
+    params.description ?? "HSK Hackathon Track 2 demo — agent-to-agent payment";
+  const chainId =
+    typeof params.method_token.chain_id === "number"
+      ? params.method_token.chain_id
+      : 133;
+  const cartExpiry = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+  return {
+    contents: {
+      id: orderId,
+      merchant_name: params.merchant_name,
+      user_cart_confirmation_required: true,
+      cart_expiry: cartExpiry,
+      payment_request: {
+        method_data: [
+          {
+            supported_methods: "https://www.x402.org/",
+            data: {
+              x402Version: 2,
+              network: params.method_network,
+              chain_id: chainId,
+              contract_address: params.method_token.address,
+              pay_to: params.pay_to,
+              coin: params.method_token.coin,
+            },
+          },
+        ],
+        details: {
+          id: paymentRequestId,
+          display_items: [
+            {
+              label,
+              amount: { currency: "USD", value },
+            },
+          ],
+          total: {
+            label: "Total",
+            amount: { currency: "USD", value },
+          },
+        },
+      },
+    },
+  };
 }
 
 /**
@@ -58,37 +136,50 @@ export async function createOrder(
 ): Promise<CreatedOrder> {
   validateCreateOrderParams(params);
 
+  const orderId = uniqueId("ORDER");
+  const paymentRequestId = uniqueId("PAY");
+  const cartMandate = buildCartMandate(params, orderId, paymentRequestId);
+
   const result = await client.callTool("create_order", {
     merchant_name: params.merchant_name,
     pay_to: params.pay_to,
-    amount: params.amount,
-    currency: params.currency,
-    ...(params.description ? { description: params.description } : {}),
+    cart_mandate: cartMandate,
     // SENGAJA TIDAK ADA: merchant_authorization — dibuat oleh server HSP.
   });
 
   const record = asRecord(result);
-  const orderId =
+  const flowId =
+    asString(record?.flow_id) ?? asString(record?.flowId);
+  // details.id menjadi payment_request_id — fallback ke ID yang dikirim.
+  const returnedPaymentRequestId =
+    asString(record?.payment_request_id) ??
+    asString(record?.paymentRequestId) ??
+    paymentRequestId;
+  const returnedOrderId =
     asString(record?.order_id) ??
     asString(record?.orderId) ??
-    asString(record?.id);
-  const paymentRequestId =
-    asString(record?.payment_request_id) ??
-    asString(record?.paymentRequestId);
+    asString(record?.id) ??
+    orderId;
   const paymentUrl =
     asString(record?.payment_url) ?? asString(record?.paymentUrl);
 
-  if (!orderId) {
+  if (!flowId) {
     throw new Error(
-      `create_order tidak mengembalikan order_id. Respons mentah: ${JSON.stringify(result)}`,
+      `create_order tidak mengembalikan flow_id (dibutuhkan get_order/prepare_payment). Respons mentah: ${JSON.stringify(result)}`,
     );
   }
-  if (!paymentRequestId) {
+  if (!returnedPaymentRequestId) {
     throw new Error(
       "Order TIDAK dianggap dibuat: payment_request_id tidak dihasilkan. " +
         `Respons mentah: ${JSON.stringify(result)}`,
     );
   }
 
-  return { order_id: orderId, payment_request_id: paymentRequestId, payment_url: paymentUrl, raw: result };
+  return {
+    order_id: returnedOrderId,
+    payment_request_id: returnedPaymentRequestId,
+    flow_id: flowId,
+    payment_url: paymentUrl,
+    raw: result,
+  };
 }
