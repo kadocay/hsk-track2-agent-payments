@@ -232,7 +232,7 @@ async function runLive(args: CliArgs): Promise<void> {
     }
     console.log(
       `Demo payment method: ${methodToken.coin} ${methodToken.address} ` +
-        `(${methodToken.payment_protocol}) di ${network.name}`,
+        `(${methodToken.payment_protocol}) on ${network.name}`,
     );
 
     // Merchant: buat order.
