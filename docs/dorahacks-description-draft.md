@@ -1,8 +1,8 @@
 # DoraHacks Submission Draft — Track 2 Agent Payments
 
-**Prepared:** 1 Dec 2026, 17:40 WIB — **updated 2 Dec 20:35 WIB with live
-demo evidence (payment-safe, tx verified); video file ready, upload link
-pending. NOT submitted yet.**
+**Prepared:** 1 Dec 2026, 17:40 WIB — **updated 2 Dec 21:06 WIB with the
+ENGLISH live demo evidence (payment-safe, tx verified, demo exited 0);
+video re-render from the English log pending. NOT submitted yet.**
 **Deadline:** Thu 3 Dec 2026, 11:00 WIB (internal target 09:00 WIB)
 **Hackathon:** HSK Chain Horizon Hackathon · Seoul — https://dorahacks.io/hackathon/hskchainseoul/detail
 **Track:** Track 2 — Agent Payments & A2A Settlement
@@ -48,26 +48,30 @@ sign/send step requires an explicit confirmation. Token addresses, decimals,
 and payment protocols are never hardcoded; they come from `get_chain_config`
 at runtime.
 
-**Demo evidence.** Live run 2 Dec 2026 ~20:15 WIB from the VPS
+**Demo evidence.** Live run 2 Dec 2026 ~21:03 WIB from the VPS
 85.190.110.42, amount 1 USD, on Ethereum Sepolia (chain 11155111, USDC
-0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238, EIP-3009):
+0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238, EIP-3009) — full demo output
+in English:
 
-- Live demo: `payment_request_id` **PAY-mx65crpp-3c80** (order
-  ORDER-mx65crpp-a72f, flow ed031ea0-e8b9-40cc-8054-823918ef2b80) —
+- Live demo: `payment_request_id` **PAY-mx6701b5-3276** (order
+  ORDER-mx6701b5-98be, flow 8b1f1247-f284-4350-b525-93a6cc2386e2) —
   final status **`payment-safe`** ("Block safe confirmed", HSP
-  `query_payment`). On-chain: tx
-  `0xb0e0ffebdf7227508090cf6f8bb48abdb43a014ce0017a18e176c66fa9431937`
-  (Sepolia block 12256918), merchant received exactly 1.000301 USDC.
-  Etherscan: https://sepolia.etherscan.io/tx/0xb0e0ffebdf7227508090cf6f8bb48abdb43a014ce0017a18e176c66fa9431937
+  `query_payment`, reached inside the demo at poll #35, exit 0).
+  On-chain: tx
+  `0x0e267ca842a07e26bc351131e6a95e34d4c9269b4042f62c72c1388c83ebf5e4`
+  (Sepolia block 12257132), merchant received exactly 1.000301 USDC.
+  Etherscan: https://sepolia.etherscan.io/tx/0x0e267ca842a07e26bc351131e6a95e34d4c9269b4042f62c72c1388c83ebf5e4
   Full log: `docs/demo-live-log.txt` in the repo.
-- Demo video (2 min 30 s): [VIDEO LINK — file ready at
-  `docs/demo-video.mp4`, upload to YouTube unlisted pending]
+- Demo video (2 min 30 s): https://www.youtube.com/watch?v=ezcSo6ghM7I
+  (Unlisted, KANG JJ channel; final corrected version uploaded 2 Dec ~21:29 WIB
+  — the first upload cUanZo7AsZo had a defective last ~23 s and was deleted)
 
-**How it ran.** The demo's own poll loop (24×5 s) timed out while the HSP
-status was still `payment-included`; the payment itself had already executed
-on-chain, and a manual `query_payment` right after confirmed
-`payment-safe`. The video shows this sequence truthfully — no status in it
-is staged.
+**How it ran.** The demo's poll loop (72×5 s) followed the status from
+`payment-submitted` to `payment-included` to `payment-safe` and exited 0 —
+no manual re-check was needed. The video shows this sequence truthfully —
+no status in it is staged. (An earlier run the same evening, PAY-mx65crpp-3c80,
+also reached payment-safe with tx 0xb0e0ffebdf7227508090cf6f8bb48abdb43a014ce0017a18e176c66fa9431937;
+this submission uses the cleaner English run above.)
 
 **Next step if we win.** Winners must deploy on HSK Chain mainnet to claim
 the prize — the settlement flow is built to carry over to mainnet (chain ID
@@ -85,9 +89,10 @@ HSK testnet path (chain ID 133) is available via `.env`.
 - [ ] DoraHacks registration — UNVERIFIED (page earlier showed "Submit Build" /
       "Unregister", suggesting the account may already be registered; confirm
       in the browser before submitting)
-- [x] Live demo end-to-end — DONE 2 Dec ~20:15 WIB: Sepolia, 1 USD,
-      `payment_request_id` PAY-mx65crpp-3c80, status `payment-safe`, tx
-      0xb0e0ffebdf7227508090cf6f8bb48abdb43a014ce0017a18e176c66fa9431937
+- [x] Live demo end-to-end — DONE 2 Dec ~21:03 WIB (English run): Sepolia,
+      1 USD, `payment_request_id` PAY-mx6701b5-3276, status `payment-safe`
+      (poll #35, demo exit 0), tx
+      0x0e267ca842a07e26bc351131e6a95e34d4c9269b4042f62c72c1388c83ebf5e4
       (log `docs/demo-live-log.txt`)
 - [x] Demo video recorded (2 min 30 s, terminal + narration, file
       `docs/demo-video.mp4`) — [ ] upload to YouTube unlisted / Loom, paste
