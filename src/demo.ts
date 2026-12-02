@@ -151,7 +151,7 @@ async function runLive(args: CliArgs): Promise<void> {
     console.error(
       "REJECTED: HSP allowlist not confirmed.\n" +
         "Make sure HSP has confirmed this machine's egress IP, then set " +
-        "ALLOWLIST_CONFIRMED=true di .env atau berikan flag --allowlist-confirmed.",
+        "ALLOWLIST_CONFIRMED=true in .env or pass the --allowlist-confirmed flag.",
     );
     process.exit(1);
   }
@@ -175,7 +175,7 @@ async function runLive(args: CliArgs): Promise<void> {
   // Konfirmasi terakhir sebelum konek + transaksi.
   const go = await askConfirm(
     `Run the LIVE demo of ${args.amount} USD from wallet ${PAYER_ADDRESS} ` +
-      `ke ${args.payTo} via ${HSP_MCP_URL}?`,
+      `to ${args.payTo} via ${HSP_MCP_URL}?`,
   );
   if (!go) {
     console.log("Cancelled by user — no connection, no transaction.");
