@@ -1,8 +1,8 @@
 # DoraHacks Submission Draft — Track 2 Agent Payments
 
-**Prepared:** 1 Dec 2026, 17:40 WIB — **updated 2 Dec 21:06 WIB with the
-ENGLISH live demo evidence (payment-safe, tx verified, demo exited 0);
-video re-render from the English log pending. NOT submitted yet.**
+**Prepared:** 1 Dec 2026, 17:40 WIB — **SUBMITTED 2 Dec ~21:37 WIB**
+(DoraHacks build 52978, status Under Review; proof in
+`docs/submission-proof.md`).
 **Deadline:** Thu 3 Dec 2026, 11:00 WIB (internal target 09:00 WIB)
 **Hackathon:** HSK Chain Horizon Hackathon · Seoul — https://dorahacks.io/hackathon/hskchainseoul/detail
 **Track:** Track 2 — Agent Payments & A2A Settlement
@@ -81,23 +81,24 @@ HSK testnet path (chain ID 133) is available via `.env`.
 
 ## DoraHacks form checklist (status 2 Dec 20:35 WIB)
 
-- [x] Repo public, code pushed (latest commit b7c6404)
+- [x] Repo public, code pushed (latest commit c84ec1e, 2 Dec 21:30 WIB)
 - [x] Repo hygiene checked 1 Dec 17:40 WIB: `git ls-files` shows only
       `.env.example` matching env/pem/key/secret — no `.env`, no private key,
       no `node_modules/` or `dist/` tracked
 - [x] `BUILD-VPS-2026-12-01.md` tracked in the repo
-- [ ] DoraHacks registration — UNVERIFIED (page earlier showed "Submit Build" /
-      "Unregister", suggesting the account may already be registered; confirm
-      in the browser before submitting)
+- [x] DoraHacks registration — VERIFIED 2 Dec ~21:32 WIB (account already
+      registered, "Submit Build" button present)
 - [x] Live demo end-to-end — DONE 2 Dec ~21:03 WIB (English run): Sepolia,
       1 USD, `payment_request_id` PAY-mx6701b5-3276, status `payment-safe`
       (poll #35, demo exit 0), tx
       0x0e267ca842a07e26bc351131e6a95e34d4c9269b4042f62c72c1388c83ebf5e4
       (log `docs/demo-live-log.txt`)
 - [x] Demo video recorded (2 min 30 s, terminal + narration, file
-      `docs/demo-video.mp4`) — [ ] upload to YouTube unlisted / Loom, paste
-      link above
-- [ ] All DoraHacks required fields filled, GitHub + video links pasted
+      `docs/demo-video.mp4`) — [x] uploaded to YouTube unlisted,
+      https://www.youtube.com/watch?v=ezcSo6ghM7I, link pasted above
+- [x] All DoraHacks required fields filled, GitHub + video links pasted —
+      **SUBMITTED 2 Dec ~21:37 WIB, build https://dorahacks.io/build/52978,
+      status Under Review** (contacts: Telegram @Rarati123, Discord pehong0639)
 
 ## After submitting
 
