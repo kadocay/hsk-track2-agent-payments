@@ -18,7 +18,9 @@
 import {
   ALLOWLIST_CONFIRMED,
   DEMO_AMOUNT_USD,
-  HSK_TESTNET_CHAIN_ID,
+  DEMO_CHAIN_ID,
+  DEMO_NETWORK_NAME,
+  DEMO_TOKEN_SYMBOL,
   HSP_MCP_URL,
   MERCHANT_NAME,
   PAY_TO_ADDRESS,
@@ -188,16 +190,16 @@ async function runLive(args: CliArgs): Promise<void> {
     console.log("Semua tool wajib tersedia.");
 
     // Token SELALU dari get_chain_config saat runtime — tidak pernah hardcode.
-    // Bentuk LIVE: {networks: [...], tokens: [...]} — network hashkey-testnet
-    // (chain 133) + token USDC-nya dipilih dari respons ini.
+    // Bentuk LIVE: {networks: [...], tokens: [...]} — network + token dipilih
+    // dari .env (DEMO_NETWORK_NAME / DEMO_CHAIN_ID / DEMO_TOKEN_SYMBOL).
     const chainConfig = (await client.callTool("get_chain_config", {})) as ChainConfig;
     const networks = Array.isArray(chainConfig.networks) ? chainConfig.networks : [];
     const network = networks.find(
-      (n) => n.chain_id === HSK_TESTNET_CHAIN_ID || n.name === "hashkey-testnet",
+      (n) => n.chain_id === DEMO_CHAIN_ID || n.name === DEMO_NETWORK_NAME,
     );
     if (!network) {
       throw new Error(
-        `get_chain_config tidak mengembalikan network hashkey-testnet (chain ${HSK_TESTNET_CHAIN_ID}) — berhenti sebelum create_order.`,
+        `get_chain_config tidak mengembalikan network ${DEMO_NETWORK_NAME} (chain ${DEMO_CHAIN_ID}) — berhenti sebelum create_order.`,
       );
     }
     console.log(
@@ -219,11 +221,13 @@ async function runLive(args: CliArgs): Promise<void> {
       );
     }
     const methodToken = tokens.find(
-      (t) => t.chain_id === HSK_TESTNET_CHAIN_ID && t.coin === "USDC",
+      (t) =>
+        t.chain_id === DEMO_CHAIN_ID &&
+        (t.coin === DEMO_TOKEN_SYMBOL || t.symbol === DEMO_TOKEN_SYMBOL),
     );
     if (!methodToken) {
       throw new Error(
-        `get_chain_config tidak mengembalikan USDC di chain ${HSK_TESTNET_CHAIN_ID} — berhenti sebelum create_order.`,
+        `get_chain_config tidak mengembalikan ${DEMO_TOKEN_SYMBOL} di chain ${DEMO_CHAIN_ID} — berhenti sebelum create_order.`,
       );
     }
     console.log(

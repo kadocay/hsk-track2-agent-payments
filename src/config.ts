@@ -79,6 +79,19 @@ export const PAYER_ADDRESS = process.env.PAYER_ADDRESS ?? "";
 /** URL RPC publik HSK Chain testnet (opsional — untuk cek saldo payer). */
 export const HSK_TESTNET_RPC_URL = process.env.HSK_TESTNET_RPC_URL ?? "";
 
+/** Network demo (dari get_chain_config live). Default hashkey-testnet;
+ *  untuk Sepolia isi DEMO_NETWORK_NAME=sepolia + DEMO_CHAIN_ID=11155111.
+ *  Alasan: USDC testnet HSK tidak ada faucet-nya; jalur resmi HSP adalah
+ *  USDC Sepolia via faucet Circle (grup Telegram, 2 Des 2026). */
+export const DEMO_NETWORK_NAME = process.env.DEMO_NETWORK_NAME ?? "hashkey-testnet";
+export const DEMO_CHAIN_ID = Number(process.env.DEMO_CHAIN_ID ?? 133);
+export const DEMO_TOKEN_SYMBOL = process.env.DEMO_TOKEN_SYMBOL ?? "USDC";
+
+/** URL RPC untuk cek saldo token payer on-chain (opsional).
+ *  Default: HSK_TESTNET_RPC_URL; untuk Sepolia isi PAYER_BALANCE_RPC_URL. */
+export const PAYER_BALANCE_RPC_URL =
+  process.env.PAYER_BALANCE_RPC_URL ?? HSK_TESTNET_RPC_URL ?? "";
+
 /** Jumlah demo dalam USD (amount.currency HARUS "USD"). */
 export const DEMO_AMOUNT_USD = process.env.DEMO_AMOUNT_USD ?? "1";
 

@@ -30,7 +30,7 @@
 
 import { ethers } from "ethers";
 import type { HspMcpClient } from "./mcp-client.js";
-import { HSK_TESTNET_RPC_URL } from "./config.js";
+import { PAYER_BALANCE_RPC_URL } from "./config.js";
 import { askConfirm, type PayerSigner } from "./signer.js";
 import type {
   ChainToken,
@@ -88,10 +88,10 @@ export async function checkPayerBalance(
   token: ChainToken,
   requiredRaw: string,
 ): Promise<{ checked: boolean; sufficient?: boolean; balanceRaw?: string }> {
-  if (!HSK_TESTNET_RPC_URL) {
+  if (!PAYER_BALANCE_RPC_URL) {
     return { checked: false };
   }
-  const provider = new ethers.JsonRpcProvider(HSK_TESTNET_RPC_URL);
+  const provider = new ethers.JsonRpcProvider(PAYER_BALANCE_RPC_URL);
   const contract = new ethers.Contract(token.address, ERC20_ABI, provider);
   const balanceOf = contract.getFunction("balanceOf");
   const balance: bigint = await balanceOf(payerAddress);
@@ -314,7 +314,7 @@ export async function payOrder(
     }
   } else {
     console.log(
-      "[payer] HSK_TESTNET_RPC_URL tidak diisi — saldo tidak bisa dicek on-chain.",
+      "[payer] PAYER_BALANCE_RPC_URL tidak diisi — saldo tidak bisa dicek on-chain.",
     );
     const ok = await askConfirm(
       `Apakah wallet payer ${payerAddress} BENAR-BENAR memegang ` +
